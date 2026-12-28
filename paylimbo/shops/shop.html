@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#14284b;font:17px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:390px;margin:auto;padding:20px}
+h1{font-size:24px;margin:16px 0 0}p{margin:4px 0}
+.price{font-size:22px;font-weight:600}
+svg{display:block;width:100%;height:170px;background:#dfe8f1}
+button{width:100%;padding:14px;margin-top:14px;font:600 18px "Segoe UI",system-ui,sans-serif;border-radius:4px;border:2px solid #1f4fa3;background:#1f4fa3;color:#fff;cursor:pointer}
+button.second{background:#fff;color:#1f4fa3}
+button:disabled{opacity:.45;cursor:default}
+#screen{margin-top:16px;padding:12px 14px;font-size:19px;font-weight:600;background:#e6edf6;min-height:52px}
+[data-state=paid] #screen{background:#dff1e8;color:#116b48}
+[data-state=error] #screen,[data-state=failed] #screen{background:#fbe3e6;color:#bf2438}
+</style>
+</head>
+<body data-state="ready">
+<main>
+  <svg viewBox="0 0 350 170" aria-hidden="true"><rect x="155" y="22" width="40" height="16" rx="3" fill="#14284b"/><path d="M160 38h30v10q18 8 18 26v72q0 8-8 8h-50q-8 0-8-8V74q0-18 18-26z" fill="#1f4fa3"/><rect x="142" y="92" width="66" height="26" fill="#fff" opacity=".85"/></svg>
+  <h1>Steel water bottle</h1>
+  <p class="price">₹499</p>
+  <button id="pay">Pay ₹499 with UPI</button>
+  <button id="check" class="second" disabled>I have paid</button>
+  <div id="screen" role="status">Ready to order</div>
+</main>
+<script>
+const say = {ready: 'Ready to order', busy: 'Please wait', pending: 'Checking your payment', paid: 'Order placed', failed: 'Payment failed', refunded: 'Payment refunded', error: 'Could not connect. Try again.', approve: 'Approve ₹499 in your UPI app'};
+const cart = 'cart-' + Date.now();           // one key for this cart, however often Pay is tapped
+const $ = id => document.getElementById(id);
+function show(state) { $('screen').textContent = say[state] || state; document.body.dataset.state = state; }
+async function ask(path, body) {
+  const reply = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!reply.ok) throw new Error(reply.status);
+  return reply.json();
+}
+$('pay').onclick = async () => {
+  show('busy');
+  try {
+    const order = await ask('checkout', {customer: 'asha', cart_key: cart, amount: 499});
+    document.body.dataset.order = order.order_id;
+    $('check').disabled = false;
+    show(order.status === 'pending' ? 'approve' : order.status);
+  } catch { show('error'); }
+};
+$('check').onclick = async () => {
+  show('busy');
+  try { show((await ask('confirm', {order_id: document.body.dataset.order})).status); } catch { show('error'); }
+};
+</script>
+</body>
+</html>

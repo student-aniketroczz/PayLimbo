@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PayLimbo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>PayLimbo</h1>
+  <p>Break a checkout at every step and see who loses money.</p>
+</header>
+<main>
+  <div class="setup">
+    <section>
+      <h2>Shop to test</h2>
+      <div id="shops" class="choice"></div>
+      <p id="links" class="links"></p>
+    </section>
+    <section id="bugbox">
+      <h2>Bugs in this shop</h2>
+      <div id="bugs"></div>
+      <div class="all"><button type="button" id="all-on">All on</button><button type="button" id="all-off">All off</button></div>
+    </section>
+    <section id="browserbox">
+      <h2>Customer</h2>
+      <label class="bug"><input type="checkbox" id="browser"><b>Use a real browser</b><span>Clicks through the shop’s page and takes pictures. Slower.</span></label>
+      <label class="bug"><input type="checkbox" id="show" disabled><b>Let me watch</b><span>Opens the browser window and slows it down.</span></label>
+    </section>
+    <section>
+      <h2>Past runs</h2>
+      <div id="history"></div>
+    </section>
+  </div>
+  <section class="results">
+    <div class="runbar">
+      <button type="button" id="run">Run tests</button>
+      <progress id="bar" value="0" max="1" hidden></progress>
+      <p id="verdict" role="status">Press Run tests to start.</p>
+    </div>
+    <div id="after" hidden>
+      <p id="about"></p>
+      <div id="groups"></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="scroll" id="grid"></div>
+      <section id="replay" aria-live="polite"></section>
+    </div>
+  </section>
+</main>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

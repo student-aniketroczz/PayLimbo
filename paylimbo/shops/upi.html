@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice UPI app</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#dfe8f1;color:#14284b;font:17px/1.45 "Segoe UI",system-ui,sans-serif}
+header{background:#14284b;color:#fff;padding:16px 20px;font-size:20px;font-weight:600}
+main{max-width:390px;margin:auto;padding:20px}p{margin:0 0 12px}
+.request{background:#fff;padding:14px 16px;margin-bottom:12px}
+.request b{font-size:22px;display:block}
+button{width:100%;padding:12px;margin-top:10px;font:600 17px "Segoe UI",system-ui,sans-serif;border:0;border-radius:4px;background:#116b48;color:#fff;cursor:pointer}
+button:disabled{background:#4d6080;cursor:default}
+</style>
+</head>
+<body>
+<header>Practice UPI app</header>
+<main><p>No real money is used here.</p><div id="list"></div></main>
+<script>
+const customer = new URLSearchParams(location.search).get('customer') || 'asha';
+const list = document.getElementById('list');
+fetch('v1/phone/waiting?customer=' + encodeURIComponent(customer)).then(r => r.json()).then(items => {
+  for (const p of items) {
+    const box = document.createElement('div'); box.className = 'request';
+    const b = document.createElement('b'); b.textContent = '₹' + p.amount;
+    const t = document.createElement('span'); t.textContent = 'Request from Practice shop';
+    const go = document.createElement('button'); go.className = 'pin'; go.textContent = 'Enter UPI PIN and pay';
+    go.onclick = async () => {
+      document.body.dataset.busy = 1; go.disabled = true;
+      const reply = await fetch('v1/phone/approve/' + p.id, {method: 'POST'});
+      go.textContent = reply.ok ? 'Paid' : 'No answer from the bank';
+      delete document.body.dataset.busy;
+    };
+    box.append(b, t, go); list.append(box);
+  }
+  if (!items.length) list.textContent = 'No payment requests. Tap Pay in the shop, then reload this page.';
+  document.body.dataset.ready = 1;
+});
+</script>
+</body>
+</html>
