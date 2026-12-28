@@ -6,6 +6,10 @@ It records one normal purchase, then repeats it many times and breaks a differen
 
 No real money, bank or payment service is involved. Everything runs on your own computer.
 
+![The PayLimbo dashboard: two of 49 checkouts failed, and the replay shows ₹499 debited after the order was cancelled](docs/dashboard.png)
+
+[Watch the two-minute video](docs/paylimbo-explainer.mp4) or [see a sample report](docs/sample-report.html) (download it to open it).
+
 ## Start it
 
 You need Python 3.10 or newer.
